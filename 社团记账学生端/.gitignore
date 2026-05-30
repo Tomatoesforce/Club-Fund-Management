@@ -1,0 +1,8 @@
+node_modules/
+unpackage/
+.hbuilderx/
+.DS_Store
+
+# 敏感配置文件（请复制 .example 文件并填入你自己的配置）
+uni_modules/uni-config-center/uniCloud/cloudfunctions/common/uni-config-center/uni-id/config.json
+uni_modules/uni-config-center/uniCloud/cloudfunctions/common/uni-config-center/uni-sms-co/config.json

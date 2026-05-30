@@ -1,0 +1,37 @@
+{
+	"bsonType": "object",
+	"required": ["key", "value"],
+	"permission": {
+		"read": "'admin' in auth.role || 'CLUB_READ' in auth.permission || 'CLUB_ADMIN' in auth.permission || 'CLUB_CONFIG' in auth.permission",
+		"create": "'admin' in auth.role || 'CLUB_CONFIG' in auth.permission || 'CLUB_ADMIN' in auth.permission",
+		"update": "'admin' in auth.role || 'CLUB_CONFIG' in auth.permission || 'CLUB_ADMIN' in auth.permission",
+		"delete": "'admin' in auth.role || 'CLUB_CONFIG' in auth.permission || 'CLUB_ADMIN' in auth.permission"
+	},
+	"properties": {
+		"_id": {
+			"description": "存储文档 ID，系统自动生成"
+		},
+		"key": {
+			"bsonType": "string",
+			"description": "配置键，如 'schoolCode'",
+			"trim": "both",
+			"maxLength": 50
+		},
+		"value": {
+			"bsonType": "string",
+			"description": "配置值",
+			"trim": "both",
+			"maxLength": 200
+		},
+		"description": {
+			"bsonType": "string",
+			"description": "配置说明",
+			"trim": "both",
+			"maxLength": 200
+		},
+		"updatedAt": {
+			"bsonType": "timestamp",
+			"description": "更新时间"
+		}
+	}
+}

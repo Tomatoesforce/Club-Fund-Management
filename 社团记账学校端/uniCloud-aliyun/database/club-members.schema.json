@@ -1,0 +1,63 @@
+{
+	"bsonType": "object",
+	"required": ["clubId", "userId", "role"],
+	"permission": {
+		"read": "'admin' in auth.role || 'CLUB_READ' in auth.permission || 'CLUB_ADMIN' in auth.permission",
+		"create": "'admin' in auth.role || 'CLUB_ADMIN' in auth.permission",
+		"update": "'admin' in auth.role || 'CLUB_ADMIN' in auth.permission",
+		"delete": "'admin' in auth.role || 'CLUB_ADMIN' in auth.permission"
+	},
+	"properties": {
+		"_id": {
+			"description": "存储文档 ID，系统自动生成"
+		},
+		"clubId": {
+			"bsonType": "string",
+			"description": "所属社团 ID",
+			"foreignKey": "club-clubs._id",
+			"trim": "both"
+		},
+		"userId": {
+			"bsonType": "string",
+			"description": "用户 ID（关联 club-students）",
+			"foreignKey": "club-students._id",
+			"trim": "both"
+		},
+		"role": {
+			"bsonType": "string",
+			"description": "角色：社长/普通社员",
+			"enum": [{
+				"text": "社长",
+				"value": "社长"
+			}, {
+				"text": "普通社员",
+				"value": "普通社员"
+			}],
+			"trim": "both"
+		},
+		"joinedAt": {
+			"bsonType": "timestamp",
+			"description": "加入时间",
+			"forceDefaultValue": {
+				"$env": "now"
+			}
+		},
+		"nickname": {
+			"bsonType": "string",
+			"description": "社团内昵称",
+			"trim": "both",
+			"maxLength": 30
+		},
+		"status": {
+			"bsonType": "int",
+			"description": "状态：0=正常，1=已退出",
+			"enum": [{
+				"text": "正常",
+				"value": 0
+			}, {
+				"text": "已退出",
+				"value": 1
+			}]
+		}
+	}
+}

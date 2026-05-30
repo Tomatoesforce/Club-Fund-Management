@@ -1,0 +1,9 @@
+{
+	"name": "student-co",
+	"cloudfunction-config": {
+		"concurrency": 1,
+		"memorySize": 256,
+		"timeout": 30,
+		"triggers": []
+	}
+}

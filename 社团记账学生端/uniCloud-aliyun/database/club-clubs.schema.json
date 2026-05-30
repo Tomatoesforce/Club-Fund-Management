@@ -1,0 +1,60 @@
+{
+	"bsonType": "object",
+	"required": ["name", "inviteCode", "budget"],
+	"permission": {
+		"read": "'admin' in auth.role || 'CLUB_READ' in auth.permission || 'CLUB_ADMIN' in auth.permission",
+		"create": "'admin' in auth.role || 'CLUB_ADMIN' in auth.permission",
+		"update": "'admin' in auth.role || 'CLUB_ADMIN' in auth.permission",
+		"delete": "'admin' in auth.role || 'CLUB_ADMIN' in auth.permission"
+	},
+	"properties": {
+		"_id": {
+			"description": "存储文档 ID，系统自动生成"
+		},
+		"name": {
+			"bsonType": "string",
+			"description": "社团名称",
+			"trim": "both",
+			"maxLength": 50
+		},
+		"inviteCode": {
+			"bsonType": "string",
+			"description": "6位邀请码",
+			"trim": "both",
+			"maxLength": 6,
+			"minLength": 6
+		},
+		"budget": {
+			"bsonType": "int",
+			"description": "月度预算（单位：分）",
+			"minimum": 0
+		},
+		"status": {
+			"bsonType": "int",
+			"description": "状态：0=启用，1=禁用",
+			"enum": [{
+				"text": "启用",
+				"value": 0
+			}, {
+				"text": "禁用",
+				"value": 1
+			}]
+		},
+		"createdBy": {
+			"bsonType": "string",
+			"description": "创建者 userId（关联 club-students）",
+			"foreignKey": "club-students._id"
+		},
+		"createdAt": {
+			"bsonType": "timestamp",
+			"description": "创建时间",
+			"forceDefaultValue": {
+				"$env": "now"
+			}
+		},
+		"updatedAt": {
+			"bsonType": "timestamp",
+			"description": "更新时间"
+		}
+	}
+}

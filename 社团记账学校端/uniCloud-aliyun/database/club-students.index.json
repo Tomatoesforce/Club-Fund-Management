@@ -1,0 +1,5 @@
+[{
+	"name": "index_username",
+	"unique": true,
+	"field": ["username"]
+}]

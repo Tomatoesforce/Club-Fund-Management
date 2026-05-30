@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>社团经费管理系统</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+/* ========== Reset & Base ========== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: #e8e8e8;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  color: #333;
+}
+
+/* ========== App Container ========== */
+#app {
+  width: 375px;
+  height: 100vh;
+  background: #f5f5f5;
+  position: relative;
+  box-shadow: 0 0 20px rgba(0,0,0,0.1);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ========== Page System ========== */
+.page { display: none; }
+.page.active { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+
+/* ========== Auth Pages (Login/Register) ========== */
+.auth-container {
+  padding: 40px 24px;
+  background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-y: auto;
+}
+.auth-logo {
+  width: 80px; height: 80px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+  margin-top: 40px; margin-bottom: 12px;
+}
+.auth-logo i { font-size: 40px; color: #fff; }
+.auth-title { font-size: 24px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.auth-subtitle { font-size: 13px; color: rgba(255,255,255,0.8); margin-bottom: 32px; }
+
+.auth-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 24px;
+  width: 100%;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+}
+.auth-tabs {
+  display: flex;
+  margin-bottom: 20px;
+  border-bottom: 2px solid #f0f0f0;
+}
+.auth-tab {
+  flex: 1;
+  text-align: center;
+  padding: 10px 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #999;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: all 0.2s;
+}
+.auth-tab.active { color: #667eea; border-bottom-color: #667eea; }
+
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px; }
+.form-group input, .form-group select {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid #e0e0e0;
+  border-radius: 10px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+  background: #fafafa;
+}
+.form-group input:focus, .form-group select:focus { border-color: #667eea; background: #fff; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-primary { background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; }
+.btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+.btn-danger { background: #ff4757; color: #fff; }
+.btn-outline { background: transparent; color: #667eea; border: 1.5px solid #667eea; }
+.btn-success { background: #2ed573; color: #fff; }
+.btn-warning { background: #ffa502; color: #fff; }
+.btn-sm { padding: 8px 14px; font-size: 13px; width: auto; }
+.btn-xs { padding: 4px 10px; font-size: 12px; width: auto; border-radius: 6px; }
+
+.auth-footer { margin-top: 16px; text-align: center; font-size: 12px; color: #999; }
+
+/* ========== Tab Bar ========== */
+.tab-bar {
+  flex-shrink: 0;
+  width: 100%;
+  background: #fff;
+  border-top: 1px solid #f0f0f0;
+  display: flex;
+  padding: 6px 0;
+  padding-bottom: max(6px, env(safe-area-inset-bottom));
+  z-index: 100;
+}
+.tab-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  color: #999;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.tab-item i { font-size: 20px; }
+.tab-item.active { color: #667eea; }
+
+/* ========== Header ========== */
+.header {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  padding: 16px 20px;
+  padding-top: max(16px, env(safe-area-inset-top));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.header-title { font-size: 18px; font-weight: 700; color: #fff; }
+.header-sub { font-size: 12px; color: rgba(255,255,255,0.8); }
+
+/* ========== Scrollable Content Area ========== */
+.scroll-content {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  padding: 16px;
+  padding-bottom: 24px;
+}
+
+/* ========== Cards ========== */
+.card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.card-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ========== Balance Card ========== */
+.balance-card {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  border-radius: 16px;
+  padding: 20px;
+  color: #fff;
+  margin-bottom: 16px;
+}
+.balance-label { font-size: 12px; opacity: 0.85; margin-bottom: 4px; }
+.balance-amount { font-size: 32px; font-weight: 700; }
+.balance-row { display: flex; gap: 24px; margin-top: 12px; }
+.balance-item { flex: 1; }
+.balance-item .label { font-size: 11px; opacity: 0.75; }
+.balance-item .value { font-size: 16px; font-weight: 600; margin-top: 2px; }
+
+/* ========== Progress Bar ========== */
+.progress-bar {
+  height: 8px;
+  background: rgba(255,255,255,0.3);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+.progress-fill {
+  height: 100%;
+  background: #ffa502;
+  border-radius: 4px;
+  transition: width 0.3s;
+}
+.progress-fill.danger { background: #ff4757; }
+
+/* ========== Transaction List ========== */
+.tx-list { list-style: none; }
+.tx-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #f5f5f5;
+  cursor: pointer;
+}
+.tx-item:last-child { border-bottom: none; }
+.tx-icon {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+.tx-icon.expense { background: #ffe0e0; color: #ff4757; }
+.tx-icon.income { background: #e0f5e0; color: #2ed573; }
+.tx-info { flex: 1; min-width: 0; }
+.tx-category { font-size: 14px; font-weight: 500; }
+.tx-desc { font-size: 12px; color: #999; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tx-amount { text-align: right; }
+.tx-amount .expense { color: #ff4757; font-weight: 600; }
+.tx-amount .income { color: #2ed573; font-weight: 600; }
+.tx-date { font-size: 11px; color: #bbb; margin-top: 2px; }
+
+/* ========== Filter Tabs ========== */
+.filter-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.filter-tab {
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1.5px solid #e0e0e0;
+  background: #fff;
+  color: #666;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.filter-tab.active { background: #667eea; color: #fff; border-color: #667eea; }
+
+/* ========== Stats Row ========== */
+.stats-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.stat-box {
+  flex: 1;
+  background: #fff;
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.stat-box .stat-label { font-size: 11px; color: #999; }
+.stat-box .stat-value { font-size: 18px; font-weight: 700; margin-top: 4px; }
+.stat-box .stat-value.green { color: #2ed573; }
+.stat-box .stat-value.red { color: #ff4757; }
+
+/* ========== Modal ========== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 200;
+  justify-content: center;
+  align-items: center;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: #fff;
+  border-radius: 16px;
+  padding: 24px;
+  width: 340px;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+.modal-title { font-size: 17px; font-weight: 700; margin-bottom: 16px; text-align: center; }
+.modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+.modal-actions .btn { flex: 1; }
+
+/* ========== Member List ========== */
+.member-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #f5f5f5;
+}
+.member-item:last-child { border-bottom: none; }
+.member-avatar {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+.member-info { flex: 1; }
+.member-name { font-size: 14px; font-weight: 500; }
+.member-role-badge {
+  display: inline-block;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+  margin-left: 6px;
+}
+.badge-leader { background: #667eea; color: #fff; }
+.badge-member { background: #e0e0e0; color: #666; }
+
+/* ========== Menu List ========== */
+.menu-list { list-style: none; }
+.menu-item {
+  display: flex;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid #f5f5f5;
+  cursor: pointer;
+}
+.menu-item:last-child { border-bottom: none; }
+.menu-item i:first-child { width: 20px; color: #667eea; margin-right: 12px; font-size: 16px; }
+.menu-item .menu-text { flex: 1; font-size: 14px; }
+.menu-item .menu-arrow { color: #ccc; font-size: 14px; }
+
+/* ========== Message List ========== */
+.msg-item {
+  padding: 14px;
+  border-bottom: 1px solid #f5f5f5;
+  cursor: pointer;
+}
+.msg-item.unread { background: #f0f4ff; }
+.msg-title { font-size: 14px; font-weight: 500; }
+.msg-title .unread-dot { display: inline-block; width: 8px; height: 8px; background: #667eea; border-radius: 50%; margin-right: 6px; }
+.msg-preview { font-size: 12px; color: #999; margin-top: 4px; }
+.msg-time { font-size: 11px; color: #ccc; margin-top: 4px; }
+
+/* ========== Empty State ========== */
+.empty-state { text-align: center; padding: 40px 20px; color: #999; }
+.empty-state i { font-size: 48px; margin-bottom: 12px; opacity: 0.4; }
+.empty-state p { font-size: 14px; }
+
+/* ========== Toast ========== */
+.toast {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.8);
+  background: rgba(0,0,0,0.75);
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 10px;
+  font-size: 14px;
+  z-index: 300;
+  opacity: 0;
+  transition: all 0.3s;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+/* ========== FAB ========== */
+.fab {
+  position: absolute;
+  bottom: 80px;
+  right: 20px;
+  width: 52px; height: 52px;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  font-size: 24px;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(102,126,234,0.4);
+  z-index: 50;
+  transition: transform 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fab:hover { transform: scale(1.05); }
+.fab:active { transform: scale(0.95); }
+
+/* ========== Chart Container ========== */
+.chart-container {
+  max-width: 220px;
+  margin: 0 auto;
+}
+
+/* ========== Scrollbar ========== */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: #ddd; border-radius: 2px; }
+
+/* ========== Tab Content ========== */
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ========== Request Item ========== */
+.request-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #f5f5f5;
+}
+.request-info { flex: 1; }
+.request-name { font-size: 14px; font-weight: 500; }
+.request-reason { font-size: 12px; color: #999; margin-top: 2px; }
+.request-actions { display: flex; gap: 6px; }
+
+/* ========== Log Item ========== */
+.log-item {
+  padding: 10px 0;
+  border-bottom: 1px solid #f5f5f5;
+  font-size: 13px;
+}
+.log-item .log-action { font-weight: 500; }
+.log-item .log-target { color: #667eea; }
+.log-item .log-time { font-size: 11px; color: #bbb; margin-top: 2px; }
+
+/* ========== Settings Section ========== */
+.settings-section { margin-bottom: 20px; }
+.settings-label { font-size: 12px; color: #999; margin-bottom: 8px; padding-left: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* ========== Utility ========== */
+.text-center { text-align: center; }
+.mt-12 { margin-top: 12px; }
+.mb-12 { margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- ==================== AUTH PAGE ==================== -->
+  <div id="page-auth" class="page active">
+    <div class="auth-container">
+      <div class="auth-logo"><i class="fas fa-receipt"></i></div>
+      <div class="auth-title">社团经费管理</div>
+      <div class="auth-subtitle">轻松管理社团收支</div>
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <div class="auth-tab active" data-tab="login">登录</div>
+          <div class="auth-tab" data-tab="register">注册</div>
+        </div>
+        <!-- Login Form -->
+        <div id="form-login">
+          <div class="form-group">
+            <label>用户名</label>
+            <input type="text" id="login-username" placeholder="请输入用户名">
+          </div>
+          <div class="form-group">
+            <label>密码</label>
+            <input type="password" id="login-password" placeholder="请输入密码">
+          </div>
+          <button class="btn btn-primary" onclick="handleLogin()">登 录</button>
+          <div class="auth-footer">测试账号：leader/123（社长）或 member/123（社员）</div>
+        </div>
+        <!-- Register Form -->
+        <div id="form-register" style="display:none">
+          <div class="form-group">
+            <label>用户名</label>
+            <input type="text" id="reg-username" placeholder="请输入用户名">
+          </div>
+          <div class="form-group">
+            <label>密码</label>
+            <input type="password" id="reg-password" placeholder="请输入密码">
+          </div>
+          <button class="btn btn-primary" onclick="handleRegister()">注 册</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== NO CLUB PAGE ==================== -->
+  <div id="page-noclub" class="page">
+    <div class="header">
+      <div class="header-title">加入社团</div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span style="color:rgba(255,255,255,0.8);font-size:12px;cursor:pointer" onclick="handleLogout()">退出登录</span>
+      </div>
+    </div>
+    <div class="scroll-content">
+      <div class="card">
+        <div class="card-title">通过邀请码加入</div>
+        <div class="form-group">
+          <label>邀请码</label>
+          <input type="text" id="invite-code" placeholder="输入邀请码（如 123456）">
+        </div>
+        <button class="btn btn-primary" onclick="handleJoinClub()">加入社团</button>
+      </div>
+      <div class="card">
+        <div class="card-title">创建新社团</div>
+        <div class="form-group">
+          <label>社团名称</label>
+          <input type="text" id="create-club-name" placeholder="输入社团名称">
+        </div>
+        <div class="form-group">
+          <label>月预算</label>
+          <input type="number" id="create-club-budget" placeholder="月预算金额" value="5000">
+        </div>
+        <div class="form-group">
+          <label>校方验证码</label>
+          <input type="text" id="create-club-code" placeholder="输入校方验证码（如 888888）">
+        </div>
+        <button class="btn btn-success" onclick="handleCreateClub()">创建社团</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP ==================== -->
+  <div id="page-main" class="page">
+    <!-- Header -->
+    <div class="header" id="main-header">
+      <div>
+        <div class="header-title" id="header-club-name">社团名称</div>
+        <div class="header-sub" id="header-role">角色</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span style="color:rgba(255,255,255,0.8);font-size:12px;cursor:pointer" onclick="switchTab('my')">我的</span>
+      </div>
+    </div>
+
+    <!-- Tab Content (scrollable) -->
+    <div class="scroll-content" id="main-content">
+      <!-- HOME TAB -->
+      <div id="tab-home" class="tab-content active">
+        <div class="balance-card" id="balance-card">
+          <div class="balance-label">社团余额</div>
+          <div class="balance-amount" id="display-balance">¥0.00</div>
+          <div class="balance-row">
+            <div class="balance-item">
+              <div class="label">本月收入</div>
+              <div class="value" id="display-income" style="color:#2ed573">¥0</div>
+            </div>
+            <div class="balance-item">
+              <div class="label">本月支出</div>
+              <div class="value" id="display-expense" style="color:#ff6b6b">¥0</div>
+            </div>
+          </div>
+          <div style="margin-top:12px">
+            <div style="display:flex;justify-content:space-between;font-size:12px;opacity:0.85">
+              <span>预算进度</span>
+              <span id="budget-text">¥0 / ¥0</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="budget-progress" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart -->
+        <div class="card">
+          <div class="card-title">支出分类</div>
+          <div class="chart-container">
+            <canvas id="expense-chart"></canvas>
+          </div>
+          <div id="chart-empty" class="empty-state" style="display:none;padding:20px">
+            <p>暂无支出数据</p>
+          </div>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="card">
+          <div class="card-title">
+            <span>近期流水</span>
+            <span style="font-size:12px;color:#667eea;cursor:pointer" onclick="switchTab('transactions')">查看全部 →</span>
+          </div>
+          <ul class="tx-list" id="recent-tx-list"></ul>
+          <div id="recent-tx-empty" class="empty-state" style="display:none;padding:20px"><p>暂无记录</p></div>
+        </div>
+      </div>
+
+      <!-- TRANSACTIONS TAB -->
+      <div id="tab-transactions" class="tab-content">
+        <div class="filter-tabs" id="tx-filter">
+          <div class="filter-tab active" data-filter="all">全部</div>
+          <div class="filter-tab" data-filter="expense">支出</div>
+          <div class="filter-tab" data-filter="income">收入</div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-label">总收入</div>
+            <div class="stat-value green" id="stat-income">¥0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">总支出</div>
+            <div class="stat-value red" id="stat-expense">¥0</div>
+          </div>
+        </div>
+        <ul class="tx-list" id="tx-list"></ul>
+        <div id="tx-empty" class="empty-state" style="display:none"><i class="fas fa-receipt"></i><p>暂无记录</p></div>
+      </div>
+
+      <!-- MY TAB -->
+      <div id="tab-my" class="tab-content">
+        <div class="card" style="display:flex;align-items:center;gap:12px">
+          <div class="member-avatar" style="width:48px;height:48px;font-size:20px;background:linear-gradient(135deg,#667eea,#764ba2)">U</div>
+          <div>
+            <div style="font-size:16px;font-weight:600" id="my-username">用户名</div>
+            <div><span class="member-role-badge" id="my-role-badge">社长</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <ul class="menu-list">
+            <li class="menu-item" id="menu-members" onclick="showMemberManagement()">
+              <i class="fas fa-users"></i><span class="menu-text">成员管理</span><span class="menu-arrow"><i class="fas fa-chevron-right"></i></span>
+            </li>
+            <li class="menu-item" id="menu-logs" onclick="showLogs()">
+              <i class="fas fa-history"></i><span class="menu-text">操作日志</span><span class="menu-arrow"><i class="fas fa-chevron-right"></i></span>
+            </li>
+            <li class="menu-item" onclick="showMessages()">
+              <i class="fas fa-bell"></i><span class="menu-text">消息中心 <span id="msg-badge" style="display:none;background:#ff4757;color:#fff;font-size:10px;padding:1px 6px;border-radius:8px;margin-left:4px">0</span></span><span class="menu-arrow"><i class="fas fa-chevron-right"></i></span>
+            </li>
+            <li class="menu-item" id="menu-export" onclick="exportData()">
+              <i class="fas fa-download"></i><span class="menu-text">数据导出</span><span class="menu-arrow"><i class="fas fa-chevron-right"></i></span>
+            </li>
+            <li class="menu-item" id="menu-settings" onclick="showSettings()">
+              <i class="fas fa-cog"></i><span class="menu-text">社团设置</span><span class="menu-arrow"><i class="fas fa-chevron-right"></i></span>
+            </li>
+            <li class="menu-item" onclick="showRoleInfo()">
+              <i class="fas fa-shield-alt"></i><span class="menu-text">角色权限说明</span><span class="menu-arrow"><i class="fas fa-chevron-right"></i></span>
+            </li>
+            <li class="menu-item" onclick="handleLogout()" style="color:#ff4757">
+              <i class="fas fa-sign-out-alt" style="color:#ff4757"></i><span class="menu-text">切换账号</span><span class="menu-arrow"><i class="fas fa-chevron-right"></i></span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab Bar -->
+    <div class="tab-bar" id="tab-bar">
+      <div class="tab-item active" data-tab="home" onclick="switchTab('home')">
+        <i class="fas fa-home"></i><span>首页</span>
+      </div>
+      <div class="tab-item" data-tab="transactions" onclick="switchTab('transactions')">
+        <i class="fas fa-list"></i><span>流水</span>
+      </div>
+      <div class="tab-item" data-tab="my" onclick="switchTab('my')">
+        <i class="fas fa-user"></i><span>我的</span>
+      </div>
+    </div>
+
+    <!-- FAB -->
+    <button class="fab" id="fab-add" onclick="openTxModal()"><i class="fas fa-plus"></i></button>
+  </div>
+
+  <!-- ==================== MEMBER MANAGEMENT PAGE ==================== -->
+  <div id="page-members" class="page">
+    <div class="header">
+      <div class="header-title">成员管理</div>
+      <div style="color:rgba(255,255,255,0.8);font-size:12px;cursor:pointer" onclick="hideMemberManagement()">返回</div>
+    </div>
+    <div class="scroll-content">
+      <!-- Sub tabs -->
+      <div class="filter-tabs">
+        <div class="filter-tab active" data-mtab="members" onclick="switchMemberTab('members')">成员列表</div>
+        <div class="filter-tab" data-mtab="requests" onclick="switchMemberTab('requests')">入社申请</div>
+      </div>
+      <div id="mm-members">
+        <ul class="tx-list" id="member-list"></ul>
+        <div id="member-empty" class="empty-state" style="display:none"><i class="fas fa-users"></i><p>暂无成员</p></div>
+      </div>
+      <div id="mm-requests" style="display:none">
+        <ul class="tx-list" id="request-list"></ul>
+        <div id="request-empty" class="empty-state" style="display:none"><i class="fas fa-user-plus"></i><p>暂无申请</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LOGS PAGE ==================== -->
+  <div id="page-logs" class="page">
+    <div class="header">
+      <div class="header-title">操作日志</div>
+      <div style="color:rgba(255,255,255,0.8);font-size:12px;cursor:pointer" onclick="hideLogs()">返回</div>
+    </div>
+    <div class="scroll-content">
+      <div id="log-list"></div>
+      <div id="log-empty" class="empty-state" style="display:none"><i class="fas fa-history"></i><p>暂无日志</p></div>
+    </div>
+  </div>
+
+  <!-- ==================== MESSAGES PAGE ==================== -->
+  <div id="page-messages" class="page">
+    <div class="header">
+      <div class="header-title">消息中心</div>
+      <div style="color:rgba(255,255,255,0.8);font-size:12px;cursor:pointer" onclick="hideMessages()">返回</div>
+    </div>
+    <div class="scroll-content">
+      <div id="msg-list"></div>
+      <div id="msg-empty" class="empty-state" style="display:none"><i class="fas fa-bell"></i><p>暂无消息</p></div>
+    </div>
+  </div>
+
+  <!-- ==================== SETTINGS PAGE ==================== -->
+  <div id="page-settings" class="page">
+    <div class="header">
+      <div class="header-title">社团设置</div>
+      <div style="color:rgba(255,255,255,0.8);font-size:12px;cursor:pointer" onclick="hideSettings()">返回</div>
+    </div>
+    <div class="scroll-content">
+      <div class="card">
+        <div class="form-group">
+          <label>社团名称</label>
+          <input type="text" id="settings-club-name">
+        </div>
+        <div class="form-group">
+          <label>月预算</label>
+          <input type="number" id="settings-budget">
+        </div>
+        <div class="form-group">
+          <label>邀请码</label>
+          <div style="display:flex;gap:8px">
+            <input type="text" id="settings-invite-code" readonly style="background:#f5f5f5">
+            <button class="btn btn-sm btn-outline" onclick="regenerateInviteCode()" style="width:auto;white-space:nowrap">重新生成</button>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="saveSettings()">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ROLE INFO PAGE ==================== -->
+  <div id="page-roleinfo" class="page">
+    <div class="header">
+      <div class="header-title">角色权限说明</div>
+      <div style="color:rgba(255,255,255,0.8);font-size:12px;cursor:pointer" onclick="hideRoleInfo()">返回</div>
+    </div>
+    <div class="scroll-content">
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:8px"><span class="member-role-badge badge-leader">社长</span> 权限</div>
+        <ul style="padding-left:20px;font-size:13px;line-height:2;color:#555">
+          <li>查看社团全部流水和数据统计</li>
+          <li>添加、编辑、删除任意记账记录</li>
+          <li>管理成员（移除成员）</li>
+          <li>审批入社申请</li>
+          <li>生成邀请码</li>
+          <li>查看操作日志</li>
+          <li>导出社团数据（CSV）</li>
+          <li>修改社团设置</li>
+          <li>接收预算预警通知</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div style="font-weight:600;margin-bottom:8px"><span class="member-role-badge badge-member">普通社员</span> 权限</div>
+        <ul style="padding-left:20px;font-size:13px;line-height:2;color:#555">
+          <li>查看社团流水和数据统计</li>
+          <li>添加记账记录</li>
+          <li>编辑/删除自己添加的记录</li>
+          <li>接收系统通知</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TRANSACTION MODAL ==================== -->
+  <div class="modal-overlay" id="tx-modal">
+    <div class="modal">
+      <div class="modal-title" id="tx-modal-title">添加记账</div>
+      <div class="form-group">
+        <label>金额</label>
+        <input type="number" id="tx-amount" placeholder="输入金额" step="0.01">
+      </div>
+      <div class="form-group">
+        <label>类型</label>
+        <select id="tx-type">
+          <option value="expense">支出</option>
+          <option value="income">收入</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>分类</label>
+        <select id="tx-category">
+          <option value="餐饮">餐饮</option>
+          <option value="交通">交通</option>
+          <option value="器材">器材</option>
+          <option value="场地">场地</option>
+          <option value="服装">服装</option>
+          <option value="奖品">奖品</option>
+          <option value="其他">其他</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>备注</label>
+        <input type="text" id="tx-desc" placeholder="备注信息">
+      </div>
+      <div class="form-group">
+        <label>日期</label>
+        <input type="date" id="tx-date">
+      </div>
+      <div class="form-group">
+        <label>经手人</label>
+        <select id="tx-operator"></select>
+      </div>
+      <div class="form-group">
+        <label>上传凭证</label>
+        <input type="file" id="tx-receipt" accept="image/*" style="font-size:12px">
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeTxModal()">取消</button>
+        <button class="btn btn-primary" id="tx-save-btn" onclick="saveTx()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRM MODAL ==================== -->
+  <div class="modal-overlay" id="confirm-modal">
+    <div class="modal">
+      <div class="modal-title" id="confirm-title">确认</div>
+      <div style="text-align:center;font-size:14px;color:#666" id="confirm-text">确定执行此操作？</div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeConfirm()">取消</button>
+        <button class="btn btn-danger" id="confirm-btn" onclick="confirmAction()">确定</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA LAYER
+// ============================================================
+const DB = {
+  get(key) { return JSON.parse(localStorage.getItem(key)) || null; },
+  set(key, val) { localStorage.setItem(key, JSON.stringify(val)); },
+  users:    () => JSON.parse(localStorage.getItem('users')) || [],
+  clubs:    () => JSON.parse(localStorage.getItem('clubs')) || [],
+  txs:      () => JSON.parse(localStorage.getItem('transactions')) || [],
+  requests: () => JSON.parse(localStorage.getItem('memberRequests')) || [],
+  logs:     () => JSON.parse(localStorage.getItem('logs')) || [],
+  msgs:     () => JSON.parse(localStorage.getItem('messages')) || [],
+  saveUsers(u) { localStorage.setItem('users', JSON.stringify(u)); },
+  saveClubs(c) { localStorage.setItem('clubs', JSON.stringify(c)); },
+  saveTxs(t) { localStorage.setItem('transactions', JSON.stringify(t)); },
+  saveRequests(r) { localStorage.setItem('memberRequests', JSON.stringify(r)); },
+  saveLogs(l) { localStorage.setItem('logs', JSON.stringify(l)); },
+  saveMsgs(m) { localStorage.setItem('messages', JSON.stringify(m)); },
+};
+
+let currentUser = null;
+let currentClub = null;
+let editingTxId = null;
+let confirmCallback = null;
+let expenseChart = null;
+
+// ============================================================
+// INITIALIZATION
+// ============================================================
+function initData() {
+  if (localStorage.getItem('initialized')) return;
+
+  // 注意：以下为演示用的测试账号，仅供功能演示使用，实际部署时请使用云端数据库管理用户
+  const users = [
+    { id: 'u1', username: 'leader', password: 'demo123', role: '社长', joinedClubId: 'c1' },
+    { id: 'u2', username: 'member', password: 'demo123', role: '普通社员', joinedClubId: 'c1' },
+  ];
+  const clubs = [
+    { id: 'c1', name: '篮球社', inviteCode: 'demo', budget: 5000, createdBy: 'u1' },
+  ];
+  const txs = [
+    { id: 't1', clubId: 'c1', amount: 300, type: 'expense', category: '器材', description: '购买篮球', date: '2026-04-20', operatorId: 'u1', operatorName: 'leader', status: 'approved' },
+    { id: 't2', clubId: 'c1', amount: 150, type: 'expense', category: '餐饮', description: '赛后聚餐', date: '2026-04-22', operatorId: 'u2', operatorName: 'member', status: 'approved' },
+    { id: 't3', clubId: 'c1', amount: 1000, type: 'income', category: '其他', description: '社费收入', date: '2026-04-15', operatorId: 'u1', operatorName: 'leader', status: 'approved' },
+    { id: 't4', clubId: 'c1', amount: 80, type: 'expense', category: '交通', description: '比赛打车', date: '2026-04-25', operatorId: 'u2', operatorName: 'member', status: 'approved' },
+    { id: 't5', clubId: 'c1', amount: 200, type: 'expense', category: '服装', description: '队服印制', date: '2026-04-18', operatorId: 'u1', operatorName: 'leader', status: 'approved' },
+  ];
+  const logs = [
+    { id: 'l1', clubId: 'c1', operatorName: 'leader', action: '创建社团', target: '篮球社', timestamp: '2026-04-15 10:00' },
+    { id: 'l2', clubId: 'c1', operatorName: 'leader', action: '添加记账', target: '购买篮球 ¥300', timestamp: '2026-04-20 14:30' },
+  ];
+  const msgs = [
+    { id: 'm1', userId: 'u1', title: '欢迎使用', content: '欢迎来到社团经费管理系统！作为社长，您可以管理社团收支和成员。', isRead: false, timestamp: '2026-04-15 10:00' },
+    { id: 'm2', userId: 'u2', title: '欢迎使用', content: '欢迎来到社团经费管理系统！作为社员，您可以查看和添加记账。', isRead: false, timestamp: '2026-04-15 10:00' },
+  ];
+
+  DB.saveUsers(users);
+  DB.saveClubs(clubs);
+  DB.saveTxs(txs);
+  DB.saveRequests([]);
+  DB.saveLogs(logs);
+  DB.saveMsgs(msgs);
+  localStorage.setItem('initialized', 'true');
+}
+
+// ============================================================
+// PAGE NAVIGATION
+// ============================================================
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+}
+
+// ============================================================
+// AUTH SYSTEM
+// ============================================================
+// Auth tabs
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.auth-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const isLogin = tab.dataset.tab === 'login';
+      document.getElementById('form-login').style.display = isLogin ? 'block' : 'none';
+      document.getElementById('form-register').style.display = isLogin ? 'none' : 'block';
+    });
+  });
+  initData();
+  checkLoginState();
+});
+
+function checkLoginState() {
+  const saved = localStorage.getItem('currentUser');
+  if (saved) {
+    currentUser = JSON.parse(saved);
+    enterApp();
+  } else {
+    showPage('page-auth');
+  }
+}
+
+function handleLogin() {
+  const username = document.getElementById('login-username').value.trim();
+  const password = document.getElementById('login-password').value.trim();
+  if (!username || !password) return showToast('请输入用户名和密码');
+
+  const users = DB.users();
+  const user = users.find(u => u.username === username && u.password === password);
+  if (!user) return showToast('用户名或密码错误');
+
+  currentUser = user;
+  localStorage.setItem('currentUser', JSON.stringify(user));
+  enterApp();
+}
+
+function handleRegister() {
+  const username = document.getElementById('reg-username').value.trim();
+  const password = document.getElementById('reg-password').value.trim();
+  if (!username || !password) return showToast('请输入用户名和密码');
+  if (username.length < 2) return showToast('用户名至少2个字符');
+
+  const users = DB.users();
+  if (users.find(u => u.username === username)) return showToast('用户名已存在');
+
+  const newUser = {
+    id: 'u' + Date.now(),
+    username,
+    password,
+    role: '普通社员',
+    joinedClubId: -1,
+  };
+  users.push(newUser);
+  DB.saveUsers(users);
+
+  // Send welcome message
+  const msgs = DB.msgs();
+  msgs.push({
+    id: 'm' + Date.now(),
+    userId: newUser.id,
+    title: '注册成功',
+    content: '欢迎注册！请加入或创建一个社团开始使用。',
+    isRead: false,
+    timestamp: new Date().toLocaleString(),
+  });
+  DB.saveMsgs(msgs);
+
+  currentUser = newUser;
+  localStorage.setItem('currentUser', JSON.stringify(newUser));
+  showToast('注册成功');
+  enterApp();
+}
+
+function handleLogout() {
+  localStorage.removeItem('currentUser');
+  currentUser = null;
+  currentClub = null;
+  showPage('page-auth');
+  document.getElementById('login-username').value = '';
+  document.getElementById('login-password').value = '';
+}
+
+// ============================================================
+// ENTER APP
+// ============================================================
+function enterApp() {
+  if (!currentUser) return;
+  const users = DB.users();
+  currentUser = users.find(u => u.id === currentUser.id) || currentUser;
+
+  if (currentUser.joinedClubId === -1 || !currentUser.joinedClubId) {
+    showPage('page-noclub');
+    return;
+  }
+  const clubs = DB.clubs();
+  currentClub = clubs.find(c => c.id === currentUser.joinedClubId);
+  if (!currentClub) {
+    currentUser.joinedClubId = -1;
+    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+    const allUsers = DB.users();
+    const idx = allUsers.findIndex(u => u.id === currentUser.id);
+    if (idx !== -1) { allUsers[idx].joinedClubId = -1; DB.saveUsers(allUsers); }
+    showPage('page-noclub');
+    return;
+  }
+
+  showPage('page-main');
+  updateHeader();
+  updateMyPage();
+  updateMenuVisibility();
+  switchTab('home');
+}
+
+// ============================================================
+// CLUB SYSTEM
+// ============================================================
+function handleJoinClub() {
+  const code = document.getElementById('invite-code').value.trim();
+  if (!code) return showToast('请输入邀请码');
+
+  const clubs = DB.clubs();
+  const club = clubs.find(c => c.inviteCode === code);
+  if (!club) return showToast('邀请码无效');
+
+  // Check if already in club
+  if (currentUser.joinedClubId === club.id) return showToast('您已在该社团中');
+
+  // Submit join request
+  const requests = DB.requests();
+  const existing = requests.find(r => r.userId === currentUser.id && r.clubId === club.id && r.status === 'pending');
+  if (existing) return showToast('已提交申请，请等待社长审批');
+
+  requests.push({
+    id: 'r' + Date.now(),
+    clubId: club.id,
+    userId: currentUser.id,
+    userName: currentUser.username,
+    reason: '申请加入社团',
+    status: 'pending',
+  });
+  DB.saveRequests(requests);
+
+  // Notify club leader(s)
+  const users = DB.users();
+  const leaders = users.filter(u => u.role === '社长' && u.joinedClubId === club.id);
+  const msgs = DB.msgs();
+  leaders.forEach(l => {
+    msgs.push({
+      id: 'm' + Date.now() + Math.random(),
+      userId: l.id,
+      title: '新入社申请',
+      content: `用户 ${currentUser.username} 申请加入 ${club.name}`,
+      isRead: false,
+      timestamp: new Date().toLocaleString(),
+    });
+  });
+  DB.saveMsgs(msgs);
+
+  showToast('申请已提交，请等待社长审批');
+}
+
+const SCHOOL_CODE = '请在此处设置你的校方验证码';
+
+function handleCreateClub() {
+  const name = document.getElementById('create-club-name').value.trim();
+  const budget = parseFloat(document.getElementById('create-club-budget').value) || 5000;
+  const code = document.getElementById('create-club-code').value.trim();
+  if (!name) return showToast('请输入社团名称');
+  if (code !== SCHOOL_CODE) return showToast('校方验证码错误，无法创建社团');
+
+  const clubs = DB.clubs();
+  if (clubs.find(c => c.name === name)) return showToast('社团名称已存在');
+
+  const inviteCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+  const club = {
+    id: 'c' + Date.now(),
+    name,
+    inviteCode,
+    budget,
+    createdBy: currentUser.id,
+  };
+  clubs.push(club);
+  DB.saveClubs(clubs);
+
+  // Update user
+  const users = DB.users();
+  const userIdx = users.findIndex(u => u.id === currentUser.id);
+  if (userIdx !== -1) {
+    users[userIdx].joinedClubId = club.id;
+    users[userIdx].role = '社长';
+    DB.saveUsers(users);
+  }
+  currentUser.joinedClubId = club.id;
+  currentUser.role = '社长';
+  localStorage.setItem('currentUser', JSON.stringify(currentUser));
+
+  // Log
+  addLog(currentUser.username, '创建社团', name);
+  showToast('社团创建成功！邀请码：' + inviteCode);
+  enterApp();
+}
+
+// ============================================================
+// HEADER & UI HELPERS
+// ============================================================
+function updateHeader() {
+  if (!currentClub) return;
+  document.getElementById('header-club-name').textContent = currentClub.name;
+  document.getElementById('header-role').textContent = currentUser.role;
+}
+
+function updateMenuVisibility() {
+  const isLeader = currentUser.role === '社长';
+  ['menu-members', 'menu-logs', 'menu-export', 'menu-settings'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = isLeader ? 'flex' : 'none';
+  });
+}
+
+// ============================================================
+// TAB SYSTEM
+// ============================================================
+function switchTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  const tabItem = document.querySelector(`.tab-item[data-tab="${tab}"]`);
+  if (tabItem) tabItem.classList.add('active');
+
+  // Fix FAB visibility - only show on home and transactions tab
+  const fab = document.getElementById('fab-add');
+  fab.style.display = (tab === 'transactions' || tab === 'home') ? 'flex' : 'none';
+
+  if (tab === 'home') renderHome();
+  else if (tab === 'transactions') renderTransactions('all');
+  else if (tab === 'my') {
+    updateMyPage();
+    updateMenuVisibility();
+  }
+}
+
+// ============================================================
+// HOME PAGE
+// ============================================================
+function renderHome() {
+  if (!currentClub) return;
+  const clubTxs = DB.txs().filter(t => t.clubId === currentClub.id);
+  const income = clubTxs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+  const expense = clubTxs.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+  const balance = income - expense;
+
+  document.getElementById('display-balance').textContent = '¥' + balance.toFixed(2);
+  document.getElementById('display-income').textContent = '¥' + income.toFixed(2);
+  document.getElementById('display-expense').textContent = '¥' + expense.toFixed(2);
+
+  // Budget
+  const pct = currentClub.budget > 0 ? Math.min(100, (expense / currentClub.budget) * 100) : 0;
+  document.getElementById('budget-text').textContent = '¥' + expense.toFixed(0) + ' / ¥' + currentClub.budget;
+  const progress = document.getElementById('budget-progress');
+  progress.style.width = pct + '%';
+  progress.className = 'progress-fill' + (pct >= 80 ? ' danger' : '');
+
+  // Budget warning
+  if (pct >= 80 && currentUser.role === '社长') {
+    const msgs = DB.msgs();
+    const hasWarning = msgs.some(m => m.userId === currentUser.id && m.title === '预算预警' && m.content.includes(currentClub.name));
+    if (!hasWarning) {
+      msgs.push({
+        id: 'm' + Date.now(),
+        userId: currentUser.id,
+        title: '预算预警',
+        content: `社团「${currentClub.name}」本月支出已达预算的 ${pct.toFixed(0)}%，请合理规划经费。`,
+        isRead: false,
+        timestamp: new Date().toLocaleString(),
+      });
+      DB.saveMsgs(msgs);
+    }
+  }
+
+  // Chart
+  renderChart(clubTxs);
+
+  // Recent transactions
+  const recent = clubTxs.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+  const list = document.getElementById('recent-tx-list');
+  const empty = document.getElementById('recent-tx-empty');
+  if (recent.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    list.innerHTML = recent.map(t => renderTxItem(t)).join('');
+  }
+}
+
+function renderChart(clubTxs) {
+  const expenseTxs = clubTxs.filter(t => t.type === 'expense');
+  if (expenseTxs.length === 0) {
+    document.getElementById('chart-empty').style.display = 'block';
+    if (expenseChart) { expenseChart.destroy(); expenseChart = null; }
+    return;
+  }
+  document.getElementById('chart-empty').style.display = 'none';
+
+  const categories = {};
+  expenseTxs.forEach(t => {
+    categories[t.category] = (categories[t.category] || 0) + t.amount;
+  });
+  const labels = Object.keys(categories);
+  const data = Object.values(categories);
+  const colors = ['#667eea', '#ff6b6b', '#ffa502', '#2ed573', '#a55eea', '#1e90ff', '#ff6348'];
+
+  const ctx = document.getElementById('expense-chart').getContext('2d');
+  if (expenseChart) expenseChart.destroy();
+  expenseChart = new Chart(ctx, {
+    type: 'pie',
+    data: {
+      labels,
+      datasets: [{ data, backgroundColor: colors.slice(0, labels.length), borderWidth: 2, borderColor: '#fff' }],
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 8 } },
+      },
+    },
+  });
+}
+
+// ============================================================
+// TRANSACTIONS
+// ============================================================
+// Filter tabs
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('#tx-filter .filter-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('#tx-filter .filter-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      renderTransactions(tab.dataset.filter);
+    });
+  });
+});
+
+function renderTransactions(filter) {
+  if (!currentClub) return;
+  let clubTxs = DB.txs().filter(t => t.clubId === currentClub.id);
+  if (filter && filter !== 'all') clubTxs = clubTxs.filter(t => t.type === filter);
+
+  clubTxs.sort((a, b) => b.date.localeCompare(a.date));
+
+  const income = clubTxs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+  const expense = clubTxs.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+  document.getElementById('stat-income').textContent = '¥' + income.toFixed(2);
+  document.getElementById('stat-expense').textContent = '¥' + expense.toFixed(2);
+
+  const list = document.getElementById('tx-list');
+  const empty = document.getElementById('tx-empty');
+  if (clubTxs.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    list.innerHTML = clubTxs.map(t => renderTxItem(t)).join('');
+  }
+}
+
+function renderTxItem(t) {
+  const isExpense = t.type === 'expense';
+  const icon = isExpense ? 'fa-arrow-up' : 'fa-arrow-down';
+  const iconClass = isExpense ? 'expense' : 'income';
+  const amountClass = isExpense ? 'expense' : 'income';
+  const sign = isExpense ? '-' : '+';
+  const canEdit = currentUser.role === '社长' || t.operatorId === currentUser.id;
+  return `
+    <li class="tx-item" onclick="${canEdit ? `openTxModal('${t.id}')` : ''}">
+      <div class="tx-icon ${iconClass}"><i class="fas ${icon}"></i></div>
+      <div class="tx-info">
+        <div class="tx-category">${t.category}</div>
+        <div class="tx-desc">${t.description || '无备注'} · ${t.operatorName}</div>
+      </div>
+      <div class="tx-amount" style="display:flex;align-items:center;gap:8px">
+        <div>
+          <div class="${amountClass}">${sign}¥${t.amount.toFixed(2)}</div>
+          <div class="tx-date">${t.date}</div>
+        </div>
+        ${canEdit ? `<i class="fas fa-trash-alt" style="color:#ccc;font-size:12px;cursor:pointer;padding:4px" onclick="event.stopPropagation();deleteTx('${t.id}')"></i>` : ''}
+      </div>
+    </li>
+  `;
+}
+
+function deleteTx(id) {
+  showConfirm('删除记录', '确定要删除这条记账记录吗？', () => {
+    const txs = DB.txs();
+    const tx = txs.find(t => t.id === id);
+    const idx = txs.findIndex(t => t.id === id);
+    if (idx !== -1) {
+      txs.splice(idx, 1);
+      DB.saveTxs(txs);
+      if (tx) addLog(currentUser.username, '删除记账', `${tx.category} ¥${tx.amount}`);
+      showToast('已删除');
+      renderHome();
+      const activeFilter = document.querySelector('#tx-filter .filter-tab.active')?.dataset?.filter || 'all';
+      renderTransactions(activeFilter);
+    }
+  });
+}
+
+// ============================================================
+// TRANSACTION MODAL
+// ============================================================
+function openTxModal(id) {
+  editingTxId = id || null;
+  const modal = document.getElementById('tx-modal');
+  document.getElementById('tx-modal-title').textContent = id ? '编辑记账' : '添加记账';
+  document.getElementById('tx-save-btn').textContent = id ? '更新' : '保存';
+
+  // Set date to today if new
+  if (!id) document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
+
+  // Populate operator list
+  const users = DB.users();
+  const members = users.filter(u => u.joinedClubId === currentClub.id);
+  const opSelect = document.getElementById('tx-operator');
+  opSelect.innerHTML = members.map(m => `<option value="${m.id}">${m.username}</option>`).join('');
+
+  if (id) {
+    const txs = DB.txs();
+    const tx = txs.find(t => t.id === id);
+    if (tx) {
+      document.getElementById('tx-amount').value = tx.amount;
+      document.getElementById('tx-type').value = tx.type;
+      document.getElementById('tx-category').value = tx.category;
+      document.getElementById('tx-desc').value = tx.description || '';
+      document.getElementById('tx-date').value = tx.date;
+      document.getElementById('tx-operator').value = tx.operatorId;
+    }
+  } else {
+    document.getElementById('tx-amount').value = '';
+    document.getElementById('tx-type').value = 'expense';
+    document.getElementById('tx-category').value = '餐饮';
+    document.getElementById('tx-desc').value = '';
+    document.getElementById('tx-operator').value = currentUser.id;
+  }
+
+  modal.classList.add('active');
+}
+
+function closeTxModal() {
+  document.getElementById('tx-modal').classList.remove('active');
+  editingTxId = null;
+}
+
+function saveTx() {
+  const amount = parseFloat(document.getElementById('tx-amount').value);
+  const type = document.getElementById('tx-type').value;
+  const category = document.getElementById('tx-category').value;
+  const description = document.getElementById('tx-desc').value.trim();
+  const date = document.getElementById('tx-date').value;
+  const operatorId = document.getElementById('tx-operator').value;
+
+  if (!amount || amount <= 0) return showToast('请输入有效金额');
+  if (!date) return showToast('请选择日期');
+
+  const users = DB.users();
+  const operator = users.find(u => u.id === operatorId);
+  const txs = DB.txs();
+
+  if (editingTxId) {
+    const idx = txs.findIndex(t => t.id === editingTxId);
+    if (idx !== -1) {
+      const old = txs[idx];
+      txs[idx] = { ...old, amount, type, category, description, date, operatorId, operatorName: operator ? operator.username : old.operatorName };
+      DB.saveTxs(txs);
+      addLog(currentUser.username, '编辑记账', `${category} ¥${amount}`);
+      showToast('更新成功');
+    }
+  } else {
+    const tx = {
+      id: 't' + Date.now(),
+      clubId: currentClub.id,
+      amount,
+      type,
+      category,
+      description: description || category,
+      date,
+      operatorId,
+      operatorName: operator ? operator.username : currentUser.username,
+      status: 'approved',
+    };
+    txs.push(tx);
+    DB.saveTxs(txs);
+    addLog(currentUser.username, '添加记账', `${category} ¥${amount}`);
+    showToast('添加成功');
+  }
+
+  closeTxModal();
+  renderHome();
+  renderTransactions(document.querySelector('#tx-filter .filter-tab.active')?.dataset?.filter || 'all');
+}
+
+// ============================================================
+// MY PAGE
+// ============================================================
+function updateMyPage() {
+  if (!currentUser) return;
+  document.getElementById('my-username').textContent = currentUser.username;
+  const badge = document.getElementById('my-role-badge');
+  badge.textContent = currentUser.role;
+  badge.className = 'member-role-badge ' + (currentUser.role === '社长' ? 'badge-leader' : 'badge-member');
+
+  // Update message badge
+  const msgs = DB.msgs();
+  const unread = msgs.filter(m => m.userId === currentUser.id && !m.isRead).length;
+  const badgeEl = document.getElementById('msg-badge');
+  if (unread > 0) {
+    badgeEl.style.display = 'inline';
+    badgeEl.textContent = unread;
+  } else {
+    badgeEl.style.display = 'none';
+  }
+}
+
+// ============================================================
+// MEMBER MANAGEMENT
+// ============================================================
+function showMemberManagement() {
+  showPage('page-members');
+  switchMemberTab('members');
+}
+
+function hideMemberManagement() {
+  showPage('page-main');
+  renderHome();
+}
+
+function switchMemberTab(tab) {
+  document.querySelectorAll('[data-mtab]').forEach(t => t.classList.remove('active'));
+  document.querySelector(`[data-mtab="${tab}"]`)?.classList.add('active');
+  document.getElementById('mm-members').style.display = tab === 'members' ? 'block' : 'none';
+  document.getElementById('mm-requests').style.display = tab === 'requests' ? 'block' : 'none';
+  if (tab === 'members') renderMembers();
+  else renderRequests();
+}
+
+function renderMembers() {
+  if (!currentClub) return;
+  const users = DB.users();
+  const members = users.filter(u => u.joinedClubId === currentClub.id);
+  const list = document.getElementById('member-list');
+  const empty = document.getElementById('member-empty');
+
+  if (members.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  const colors = ['#667eea', '#2ed573', '#ffa502', '#ff6b6b', '#a55eea', '#1e90ff', '#ff6348'];
+
+  list.innerHTML = members.map((m, i) => {
+    const initial = m.username.charAt(0).toUpperCase();
+    const color = colors[i % colors.length];
+    const isLeader = m.role === '社长';
+    const canRemove = currentUser.role === '社长' && m.id !== currentUser.id;
+    return `
+      <li class="member-item">
+        <div class="member-avatar" style="background:${color}">${initial}</div>
+        <div class="member-info">
+          <div class="member-name">
+            ${m.username}
+            <span class="member-role-badge ${isLeader ? 'badge-leader' : 'badge-member'}">${m.role}</span>
+          </div>
+        </div>
+        ${canRemove ? `<button class="btn btn-xs btn-danger" onclick="removeMember('${m.id}')">移除</button>` : ''}
+      </li>
+    `;
+  }).join('');
+}
+
+function removeMember(userId) {
+  showConfirm('确认移除', '确定要移除该成员吗？', () => {
+    const users = DB.users();
+    const user = users.find(u => u.id === userId);
+    const idx = users.findIndex(u => u.id === userId);
+    if (idx !== -1) {
+      users[idx].joinedClubId = -1;
+      DB.saveUsers(users);
+      addLog(currentUser.username, '移除成员', user ? user.username : '未知');
+      showToast('已移除');
+      renderMembers();
+    }
+  });
+}
+
+// ============================================================
+// REQUESTS (Join Requests)
+// ============================================================
+function showRequests() {
+  document.getElementById('page-members').classList.add('active');
+  switchMemberTab('requests');
+}
+
+function renderRequests() {
+  if (!currentClub) return;
+  const requests = DB.requests().filter(r => r.clubId === currentClub.id && r.status === 'pending');
+  const list = document.getElementById('request-list');
+  const empty = document.getElementById('request-empty');
+
+  if (requests.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  list.innerHTML = requests.map(r => `
+    <li class="request-item">
+      <div class="request-info">
+        <div class="request-name">${r.userName}</div>
+        <div class="request-reason">${r.reason || '申请加入社团'}</div>
+      </div>
+      <div class="request-actions">
+        <button class="btn btn-xs btn-success" onclick="approveRequest('${r.id}')">批准</button>
+        <button class="btn btn-xs btn-danger" onclick="rejectRequest('${r.id}')">拒绝</button>
+      </div>
+    </li>
+  `).join('');
+}
+
+function approveRequest(requestId) {
+  const requests = DB.requests();
+  const req = requests.find(r => r.id === requestId);
+  if (!req) return;
+  req.status = 'approved';
+  DB.saveRequests(requests);
+
+  // Update user's club
+  const users = DB.users();
+  const uIdx = users.findIndex(u => u.id === req.userId);
+  if (uIdx !== -1) {
+    users[uIdx].joinedClubId = req.clubId;
+    DB.saveUsers(users);
+  }
+
+  // Notify applicant
+  const msgs = DB.msgs();
+  msgs.push({
+    id: 'm' + Date.now(),
+    userId: req.userId,
+    title: '入社申请已批准',
+    content: `您加入「${currentClub.name}」的申请已被批准！`,
+    isRead: false,
+    timestamp: new Date().toLocaleString(),
+  });
+  DB.saveMsgs(msgs);
+
+  addLog(currentUser.username, '批准入社', req.userName);
+  showToast('已批准');
+  renderRequests();
+  renderMembers();
+}
+
+function rejectRequest(requestId) {
+  const requests = DB.requests();
+  const req = requests.find(r => r.id === requestId);
+  if (!req) return;
+  req.status = 'rejected';
+  DB.saveRequests(requests);
+
+  const msgs = DB.msgs();
+  msgs.push({
+    id: 'm' + Date.now(),
+    userId: req.userId,
+    title: '入社申请被拒绝',
+    content: `您加入「${currentClub.name}」的申请已被拒绝。`,
+    isRead: false,
+    timestamp: new Date().toLocaleString(),
+  });
+  DB.saveMsgs(msgs);
+
+  addLog(currentUser.username, '拒绝入社', req.userName);
+  showToast('已拒绝');
+  renderRequests();
+}
+
+// ============================================================
+// LOGS
+// ============================================================
+function showLogs() {
+  showPage('page-logs');
+  renderLogs();
+}
+
+function hideLogs() {
+  showPage('page-main');
+  renderHome();
+}
+
+function renderLogs() {
+  if (!currentClub) return;
+  const logs = DB.logs().filter(l => l.clubId === currentClub.id).reverse();
+  const list = document.getElementById('log-list');
+  const empty = document.getElementById('log-empty');
+
+  if (logs.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  list.innerHTML = logs.map(l => `
+    <div class="log-item">
+      <div><span class="log-action">${l.action}</span> <span class="log-target">${l.target}</span></div>
+      <div style="font-size:12px;color:#999">操作人：${l.operatorName}</div>
+      <div class="log-time">${l.timestamp}</div>
+    </div>
+  `).join('');
+}
+
+function addLog(operatorName, action, target) {
+  const logs = DB.logs();
+  logs.push({
+    id: 'l' + Date.now(),
+    clubId: currentClub ? currentClub.id : '',
+    operatorName,
+    action,
+    target,
+    timestamp: new Date().toLocaleString(),
+  });
+  DB.saveLogs(logs);
+}
+
+// ============================================================
+// MESSAGES
+// ============================================================
+function showMessages() {
+  showPage('page-messages');
+  renderMessages();
+}
+
+function hideMessages() {
+  showPage('page-main');
+  renderHome();
+}
+
+function renderMessages() {
+  if (!currentUser) return;
+  const msgs = DB.msgs().filter(m => m.userId === currentUser.id).reverse();
+  const list = document.getElementById('msg-list');
+  const empty = document.getElementById('msg-empty');
+
+  if (msgs.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  list.innerHTML = msgs.map(m => `
+    <div class="msg-item ${m.isRead ? '' : 'unread'}" onclick="markMsgRead('${m.id}')">
+      <div class="msg-title">${m.isRead ? '' : '<span class="unread-dot"></span>'}${m.title}</div>
+      <div class="msg-preview">${m.content}</div>
+      <div class="msg-time">${m.timestamp}</div>
+    </div>
+  `).join('');
+}
+
+function markMsgRead(msgId) {
+  const msgs = DB.msgs();
+  const m = msgs.find(msg => msg.id === msgId);
+  if (m) { m.isRead = true; DB.saveMsgs(msgs); renderMessages(); }
+}
+
+// ============================================================
+// SETTINGS
+// ============================================================
+function showSettings() {
+  if (!currentClub) return;
+  document.getElementById('settings-club-name').value = currentClub.name;
+  document.getElementById('settings-budget').value = currentClub.budget;
+  document.getElementById('settings-invite-code').value = currentClub.inviteCode;
+  showPage('page-settings');
+}
+
+function hideSettings() {
+  showPage('page-main');
+  renderHome();
+}
+
+function saveSettings() {
+  const name = document.getElementById('settings-club-name').value.trim();
+  const budget = parseFloat(document.getElementById('settings-budget').value) || 0;
+  if (!name) return showToast('请输入社团名称');
+
+  const clubs = DB.clubs();
+  const idx = clubs.findIndex(c => c.id === currentClub.id);
+  if (idx !== -1) {
+    clubs[idx].name = name;
+    clubs[idx].budget = budget;
+    DB.saveClubs(clubs);
+    currentClub = clubs[idx];
+    updateHeader();
+    showToast('设置已保存');
+  }
+}
+
+function regenerateInviteCode() {
+  const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+  const clubs = DB.clubs();
+  const idx = clubs.findIndex(c => c.id === currentClub.id);
+  if (idx !== -1) {
+    clubs[idx].inviteCode = code;
+    DB.saveClubs(clubs);
+    currentClub.inviteCode = code;
+    document.getElementById('settings-invite-code').value = code;
+    showToast('邀请码已更新：' + code);
+  }
+}
+
+// ============================================================
+// ROLE INFO
+// ============================================================
+function showRoleInfo() {
+  showPage('page-roleinfo');
+}
+function hideRoleInfo() {
+  showPage('page-main');
+}
+
+// ============================================================
+// DATA EXPORT
+// ============================================================
+function exportData() {
+  if (!currentClub) return;
+  const txs = DB.txs().filter(t => t.clubId === currentClub.id);
+  const users = DB.users();
+  const members = users.filter(u => u.joinedClubId === currentClub.id);
+
+  let csv = '类型,分类,金额,备注,日期,经手人\n';
+  txs.forEach(t => {
+    const type = t.type === 'expense' ? '支出' : '收入';
+    csv += `${type},${t.category},${t.amount},${t.description || ''},${t.date},${t.operatorName}\n`;
+  });
+
+  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${currentClub.name}_流水记录.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('导出成功');
+}
+
+// ============================================================
+// CONFIRM DIALOG
+// ============================================================
+function showConfirm(title, text, cb) {
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-text').textContent = text;
+  confirmCallback = cb;
+  document.getElementById('confirm-modal').classList.add('active');
+}
+
+function closeConfirm() {
+  document.getElementById('confirm-modal').classList.remove('active');
+  confirmCallback = null;
+}
+
+function confirmAction() {
+  if (confirmCallback) confirmCallback();
+  closeConfirm();
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+// ============================================================
+// KEYBOARD: Enter to login
+// ============================================================
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    const authPage = document.getElementById('page-auth');
+    if (authPage.classList.contains('active')) {
+      const loginForm = document.getElementById('form-login');
+      if (loginForm.style.display !== 'none') handleLogin();
+      else handleRegister();
+    }
+  }
+});
+
+console.log('社团经费管理系统已启动！');
+</script>
+</body>
+</html>

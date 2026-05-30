@@ -1,0 +1,9 @@
+[{
+	"name": "index_userId",
+	"unique": false,
+	"field": ["userId"]
+}, {
+	"name": "index_isRead",
+	"unique": false,
+	"field": ["isRead"]
+}]

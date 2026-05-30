@@ -1,0 +1,51 @@
+{
+	"bsonType": "object",
+	"required": ["userId", "title", "content"],
+	"permission": {
+		"read": "'admin' in auth.role || 'CLUB_READ' in auth.permission || 'CLUB_ADMIN' in auth.permission",
+		"create": "'admin' in auth.role || 'CLUB_ADMIN' in auth.permission",
+		"update": "'admin' in auth.role || 'CLUB_ADMIN' in auth.permission",
+		"delete": "'admin' in auth.role || 'CLUB_ADMIN' in auth.permission"
+	},
+	"properties": {
+		"_id": {
+			"description": "存储文档 ID，系统自动生成"
+		},
+		"userId": {
+			"bsonType": "string",
+			"description": "收信人 userId",
+			"foreignKey": "uni-id-users._id",
+			"trim": "both"
+		},
+		"clubId": {
+			"bsonType": "string",
+			"description": "相关社团 ID（可选）",
+			"foreignKey": "club-clubs._id",
+			"trim": "both"
+		},
+		"title": {
+			"bsonType": "string",
+			"description": "消息标题",
+			"trim": "both",
+			"maxLength": 100
+		},
+		"content": {
+			"bsonType": "string",
+			"description": "消息内容",
+			"trim": "both",
+			"maxLength": 500
+		},
+		"isRead": {
+			"bsonType": "bool",
+			"description": "是否已读",
+			"defaultValue": false
+		},
+		"createdAt": {
+			"bsonType": "timestamp",
+			"description": "创建时间",
+			"forceDefaultValue": {
+				"$env": "now"
+			}
+		}
+	}
+}

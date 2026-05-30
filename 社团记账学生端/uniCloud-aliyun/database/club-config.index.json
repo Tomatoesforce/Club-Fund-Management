@@ -1,0 +1,5 @@
+[{
+	"name": "index_key",
+	"unique": true,
+	"field": ["key"]
+}]

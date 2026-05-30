@@ -1,0 +1,13 @@
+[{
+	"name": "index_name",
+	"unique": false,
+	"field": ["name"]
+}, {
+	"name": "index_inviteCode",
+	"unique": true,
+	"field": ["inviteCode"]
+}, {
+	"name": "index_createdBy",
+	"unique": false,
+	"field": ["createdBy"]
+}]

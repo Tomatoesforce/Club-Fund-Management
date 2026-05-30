@@ -1,0 +1,17 @@
+[{
+	"name": "index_clubId",
+	"unique": false,
+	"field": ["clubId"]
+}, {
+	"name": "index_status",
+	"unique": false,
+	"field": ["status"]
+}, {
+	"name": "index_date",
+	"unique": false,
+	"field": ["date"]
+}, {
+	"name": "index_clubId_status",
+	"unique": false,
+	"field": ["clubId", "status"]
+}]

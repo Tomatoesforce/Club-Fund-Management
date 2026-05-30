@@ -1,0 +1,79 @@
+{
+	"bsonType": "object",
+	"required": ["clubId", "action"],
+	"permission": {
+		"read": "'admin' in auth.role || 'CLUB_READ' in auth.permission || 'CLUB_ADMIN' in auth.permission",
+		"create": "'admin' in auth.role || 'CLUB_ADMIN' in auth.permission",
+		"update": "false",
+		"delete": "false"
+	},
+	"properties": {
+		"_id": {
+			"description": "存储文档 ID，系统自动生成"
+		},
+		"clubId": {
+			"bsonType": "string",
+			"description": "所属社团 ID",
+			"foreignKey": "club-clubs._id",
+			"trim": "both"
+		},
+		"operatorName": {
+			"bsonType": "string",
+			"description": "操作人",
+			"trim": "both",
+			"maxLength": 50
+		},
+		"action": {
+			"bsonType": "string",
+			"description": "操作类型",
+			"enum": [{
+				"text": "创建社团",
+				"value": "创建社团"
+			}, {
+				"text": "添加记账",
+				"value": "添加记账"
+			}, {
+				"text": "批准经费",
+				"value": "批准经费"
+			}, {
+				"text": "拒绝经费",
+				"value": "拒绝经费"
+			}, {
+				"text": "冲销记账",
+				"value": "冲销记账"
+			}, {
+				"text": "编辑记账",
+				"value": "编辑记账"
+			}, {
+				"text": "提交经费申请",
+				"value": "提交经费申请"
+			}, {
+				"text": "退出社团",
+				"value": "退出社团"
+			}, {
+				"text": "移除成员",
+				"value": "移除成员"
+			}, {
+				"text": "批准入社",
+				"value": "批准入社"
+			}, {
+				"text": "拒绝入社",
+				"value": "拒绝入社"
+			}],
+			"trim": "both"
+		},
+		"target": {
+			"bsonType": "string",
+			"description": "操作对象描述",
+			"trim": "both",
+			"maxLength": 200
+		},
+		"createdAt": {
+			"bsonType": "timestamp",
+			"description": "创建时间",
+			"forceDefaultValue": {
+				"$env": "now"
+			}
+		}
+	}
+}

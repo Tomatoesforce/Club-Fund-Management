@@ -1,0 +1,13 @@
+[{
+	"name": "index_clubId",
+	"unique": false,
+	"field": ["clubId"]
+}, {
+	"name": "index_action",
+	"unique": false,
+	"field": ["action"]
+}, {
+	"name": "index_createdAt",
+	"unique": false,
+	"field": ["createdAt"]
+}]

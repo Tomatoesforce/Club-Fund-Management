@@ -1,0 +1,65 @@
+{
+	"bsonType": "object",
+	"required": ["clubId", "userId", "userName", "reason", "status"],
+	"permission": {
+		"read": "'admin' in auth.role || 'CLUB_READ' in auth.permission || 'CLUB_ADMIN' in auth.permission",
+		"create": "'admin' in auth.role || 'CLUB_ADMIN' in auth.permission",
+		"update": "'admin' in auth.role || 'CLUB_ADMIN' in auth.permission",
+		"delete": "'admin' in auth.role || 'CLUB_ADMIN' in auth.permission"
+	},
+	"properties": {
+		"_id": {
+			"description": "存储文档 ID，系统自动生成"
+		},
+		"clubId": {
+			"bsonType": "string",
+			"description": "目标社团 ID",
+			"foreignKey": "club-clubs._id",
+			"trim": "both"
+		},
+		"userId": {
+			"bsonType": "string",
+			"description": "申请人 userId（关联 club-students）",
+			"foreignKey": "club-students._id",
+			"trim": "both"
+		},
+		"userName": {
+			"bsonType": "string",
+			"description": "申请人姓名",
+			"trim": "both",
+			"maxLength": 50
+		},
+		"reason": {
+			"bsonType": "string",
+			"description": "申请理由",
+			"trim": "both",
+			"maxLength": 200
+		},
+		"status": {
+			"bsonType": "string",
+			"description": "状态：pending=待审批，approved=已通过，rejected=已拒绝",
+			"enum": [{
+				"text": "待审批",
+				"value": "pending"
+			}, {
+				"text": "已通过",
+				"value": "approved"
+			}, {
+				"text": "已拒绝",
+				"value": "rejected"
+			}],
+			"trim": "both"
+		},
+		"createdAt": {
+			"bsonType": "timestamp",
+			"description": "创建时间",
+			"forceDefaultValue": {
+				"$env": "now"
+			}
+		},
+		"reviewedAt": {
+			"bsonType": "timestamp",
+			"description": "审批时间"
+		}
+	}
+}

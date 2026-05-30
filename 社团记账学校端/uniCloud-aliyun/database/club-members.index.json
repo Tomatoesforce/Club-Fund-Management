@@ -1,0 +1,13 @@
+[{
+	"name": "index_clubId",
+	"unique": false,
+	"field": ["clubId"]
+}, {
+	"name": "index_userId",
+	"unique": false,
+	"field": ["userId"]
+}, {
+	"name": "index_clubId_userId",
+	"unique": true,
+	"field": ["clubId", "userId"]
+}]

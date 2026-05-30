@@ -1,0 +1,133 @@
+{
+	"bsonType": "object",
+	"required": ["clubId", "amount", "type", "category", "date", "operatorId", "status"],
+	"permission": {
+		"read": "'admin' in auth.role || 'CLUB_READ' in auth.permission || 'CLUB_FINANCE_READ' in auth.permission || 'CLUB_ADMIN' in auth.permission",
+		"create": "'admin' in auth.role || 'CLUB_ADMIN' in auth.permission",
+		"update": "'admin' in auth.role || 'CLUB_ADMIN' in auth.permission",
+		"delete": "'admin' in auth.role || 'CLUB_ADMIN' in auth.permission"
+	},
+	"properties": {
+		"_id": {
+			"description": "存储文档 ID，系统自动生成"
+		},
+		"clubId": {
+			"bsonType": "string",
+			"description": "所属社团 ID",
+			"foreignKey": "club-clubs._id",
+			"trim": "both"
+		},
+		"amount": {
+			"bsonType": "int",
+			"description": "金额（单位：分）",
+			"minimum": 0
+		},
+		"type": {
+			"bsonType": "string",
+			"description": "类型：expense=支出，income=收入",
+			"enum": [{
+				"text": "支出",
+				"value": "expense"
+			}, {
+				"text": "收入",
+				"value": "income"
+			}],
+			"trim": "both"
+		},
+		"category": {
+			"bsonType": "string",
+			"description": "分类",
+			"enum": [{
+				"text": "餐饮",
+				"value": "餐饮"
+			}, {
+				"text": "交通",
+				"value": "交通"
+			}, {
+				"text": "器材",
+				"value": "器材"
+			}, {
+				"text": "场地",
+				"value": "场地"
+			}, {
+				"text": "服装",
+				"value": "服装"
+			}, {
+				"text": "奖品",
+				"value": "奖品"
+			}, {
+				"text": "其他",
+				"value": "其他"
+			}],
+			"trim": "both"
+		},
+		"description": {
+			"bsonType": "string",
+			"description": "描述",
+			"trim": "both",
+			"maxLength": 200
+		},
+		"date": {
+			"bsonType": "timestamp",
+			"description": "发生日期"
+		},
+		"operatorId": {
+			"bsonType": "string",
+			"description": "操作人 userId（关联 club-students）",
+			"foreignKey": "club-students._id",
+			"trim": "both"
+		},
+		"operatorName": {
+			"bsonType": "string",
+			"description": "操作人姓名",
+			"trim": "both",
+			"maxLength": 50
+		},
+		"status": {
+			"bsonType": "string",
+			"description": "状态：pending=待审批，approved=已通过，rejected=已拒绝，reversed=已冲销",
+			"enum": [{
+				"text": "待审批",
+				"value": "pending"
+			}, {
+				"text": "已通过",
+				"value": "approved"
+			}, {
+				"text": "已拒绝",
+				"value": "rejected"
+			}, {
+				"text": "已冲销",
+				"value": "reversed"
+			}],
+			"trim": "both"
+		},
+		"rejectReason": {
+			"bsonType": "string",
+			"description": "拒绝原因",
+			"trim": "both",
+			"maxLength": 200
+		},
+		"reviewedBy": {
+			"bsonType": "string",
+			"description": "审批人 userId",
+			"foreignKey": "uni-id-users._id",
+			"trim": "both"
+		},
+		"reviewedAt": {
+			"bsonType": "timestamp",
+			"description": "审批时间"
+		},
+		"reversalOf": {
+			"bsonType": "string",
+			"description": "被冲销的交易 ID",
+			"trim": "both"
+		},
+		"createdAt": {
+			"bsonType": "timestamp",
+			"description": "创建时间",
+			"forceDefaultValue": {
+				"$env": "now"
+			}
+		}
+	}
+}

@@ -1,0 +1,17 @@
+[{
+	"permission_id": "CLUB_ADMIN",
+	"permission_name": "社团管理全部权限",
+	"create_date": 1710000000000
+}, {
+	"permission_id": "CLUB_READ",
+	"permission_name": "社团查看权限",
+	"create_date": 1710000000001
+}, {
+	"permission_id": "CLUB_FINANCE_READ",
+	"permission_name": "财务查看权限",
+	"create_date": 1710000000002
+}, {
+	"permission_id": "CLUB_CONFIG",
+	"permission_name": "学校配置管理权限",
+	"create_date": 1710000000003
+}]

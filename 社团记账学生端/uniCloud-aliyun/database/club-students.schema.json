@@ -1,0 +1,40 @@
+{
+	"bsonType": "object",
+	"required": ["username", "password"],
+	"permission": {
+		"read": "'admin' in auth.role",
+		"create": "'admin' in auth.role",
+		"update": "'admin' in auth.role",
+		"delete": "'admin' in auth.role"
+	},
+	"properties": {
+		"_id": {
+			"description": "存储文档 ID，系统自动生成"
+		},
+		"username": {
+			"bsonType": "string",
+			"description": "用户名（唯一登录标识）",
+			"trim": "both",
+			"maxLength": 50
+		},
+		"password": {
+			"bsonType": "string",
+			"description": "密码",
+			"trim": "both",
+			"maxLength": 100
+		},
+		"displayName": {
+			"bsonType": "string",
+			"description": "显示名称",
+			"trim": "both",
+			"maxLength": 50
+		},
+		"createdAt": {
+			"bsonType": "timestamp",
+			"description": "创建时间",
+			"forceDefaultValue": {
+				"$env": "now"
+			}
+		}
+	}
+}

@@ -1,0 +1,33 @@
+{
+	"pages": [
+		{
+			"path": "pages/index/index",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "登录"
+			}
+		},
+		{
+			"path": "pages/club/club",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "加入社团"
+			}
+		},
+		{
+			"path": "pages/main/main",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTitleText": "社团经费管理"
+			}
+		}
+	],
+	"globalStyle": {
+		"navigationBarTextStyle": "white",
+		"navigationBarTitleText": "社团经费管理",
+		"navigationBarBackgroundColor": "#667eea",
+		"backgroundColor": "#f5f5f5",
+		"enablePullDownRefresh": false
+	},
+	"uniIdRouter": {}
+}

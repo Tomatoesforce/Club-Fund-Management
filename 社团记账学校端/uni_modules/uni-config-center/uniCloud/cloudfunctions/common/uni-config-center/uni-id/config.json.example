@@ -1,0 +1,77 @@
+{
+  "passwordSecret": "替换为你的passwordSecret",
+  "tokenSecret": "替换为你的tokenSecret",
+  "tokenExpiresIn": 7200,
+  "tokenExpiresThreshold": 3600,
+  "passwordErrorLimit": 6,
+  "bindTokenToDevice": false,
+  "passwordErrorRetryTime": 3600,
+  "autoSetInviteCode": false,
+  "forceInviteCode": false,
+  "app": {
+    "tokenExpiresIn": 2592000,
+    "tokenExpiresThreshold": 864000,
+    "oauth": {
+      "weixin": {
+        "appid": "填写微信开放平台应用的appid",
+        "appsecret": "填写微信开放平台应用的appsecret"
+      },
+      "apple": {
+        "bundleId": "填写苹果开发者后台的bundleId"
+      }
+    }
+  },
+  "web": {
+    "tokenExpiresIn": 7200,
+    "tokenExpiresThreshold": 3600,
+    "oauth": {
+      "weixin-h5": {
+        "appid": "填写微信公众号登录的appid",
+        "appsecret": "填写微信公众号后台的appsecret"
+      },
+      "weixin-web": {
+        "appid": "填写微信PC扫码登录的appid",
+        "appsecret": "填写微信PC扫码登录的appsecret"
+      }
+    }
+  },
+  "mp-weixin": {
+    "tokenExpiresIn": 259200,
+    "tokenExpiresThreshold": 86400,
+    "oauth": {
+      "weixin": {
+        "appid": "填写微信小程序登录的appid",
+        "appsecret": "填写微信小程序后台的appsecret"
+      }
+    }
+  },
+  "mp-alipay": {
+    "tokenExpiresIn": 259200,
+    "tokenExpiresThreshold": 86400,
+    "oauth": {
+      "alipay": {
+        "appid": "填写支付宝小程序的appid",
+        "privateKey": "填写支付宝小程序的privateKey"
+      }
+    }
+  },
+  "service": {
+    "sms": {
+      "name": "填写应用名称",
+      "codeExpiresIn": 300,
+      "smsKey": "填写短信密钥key",
+      "smsSecret": "填写短信密钥secret",
+      "scene": {
+        "bind-mobile-by-sms": {
+          "templateId": "填写短信验证码模板ID",
+          "codeExpiresIn": 240
+        }
+      }
+    },
+    "univerify": {
+      "appid": "填写当前应用的appid",
+      "apiKey": "填写apiKey",
+      "apiSecret": "填写apiSecret"
+    }
+  }
+}
